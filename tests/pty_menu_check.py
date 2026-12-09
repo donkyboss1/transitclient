@@ -594,7 +594,7 @@ def terminal_capabilities_and_layout():
                 assert '\x1b[2J' in output and '\x1b[H' in output
                 screen = output.rsplit('\x1b[2J', 1)[1]
                 screen = CSI.sub('', screen).replace('\r', '')
-                assert screen.count('Transit Client') == 1, screen
+                assert screen.count('Tranzit Client') == 1, screen
                 assert len(screen.splitlines()) <= kwargs.get('lines', 40), screen
                 for line in screen.splitlines():
                     assert line_width(line) <= kwargs.get('columns', 80), repr(line)
@@ -657,7 +657,7 @@ def assert_shared_header(raw, columns):
     found = [line.split(':', 1)[0] for line in plain.splitlines()
              if any(line.startswith(label + ':') for label in SUMMARY_LABELS)]
     assert found == list(SUMMARY_LABELS), plain
-    assert 'Transit Client · ' in plain and 'node.example.com' in plain, plain
+    assert 'Tranzit Client · ' in plain and 'node.example.com' in plain, plain
     assert all(line_width(line) <= columns for line in plain.splitlines()), plain
     assert not re.search(r'[\U0001f300-\U0001faff\u2600-\u27bf]\ufe0f? {2,}\S', plain), plain
 
@@ -795,7 +795,7 @@ def existing_install_choices():
         for choice in ('0', '1', '2'):
             with Session('existing-install', columns=columns, lines=lines) as session:
                 session.send('1\n')
-                session.expect('Найдена установка Transit Client')
+                session.expect('Найдена установка Tranzit Client')
                 session.expect('Выберите действие [0]:')
                 raw = current_screen(session)
                 assert 'Настроить новый домен из бота' in CSI.sub('', raw)

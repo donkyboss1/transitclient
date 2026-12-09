@@ -13,7 +13,7 @@ RELEASE_SHA256=''
 fail() { printf '\n❌ %s\n' "$*" >&2; exit 1; }
 usage() {
     cat <<'HELP'
-🚀 transitclient — автономный установщик арендатора
+🚀 Tranzit Client — автономный установщик арендатора
 Локальный пакет: sudo bash ./selfsteal.sh [команда]
 Проверенный релиз:
   bash selfsteal.sh --package-url HTTPS_URL --version VERSION --sha256 SHA256 [-- команда]

@@ -402,7 +402,7 @@ def display_summary(report, no_color=False):
         prefix = '\x1b[1m' + label + ':\x1b[0m' if terminal.colors else label + ':'
         print(prefix + ' ' + value)
     checks = {item['code']: item for item in report['checks']}
-    terminal.line('🔍 Диагностика · Transit Client', 'bold')
+    terminal.line('🔍 Диагностика · Tranzit Client', 'bold')
     installation = report.get('installation', {})
     if installation and not installation.get('configured'):
         line('Установка', 'конфигурация повреждена' if installation.get('config_present') else 'ещё не настроена', 'warning')

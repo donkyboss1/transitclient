@@ -179,7 +179,7 @@ def test_new_domain_message_and_menu_are_plain_client_copy(app, retained_install
     with pytest.raises(app.Failure):
         app.install(SimpleNamespace())
     output = capsys.readouterr().out
-    assert 'Будет обновлён Transit Client: 1.3.3 → 1.4.1.' in output
+    assert 'Будет обновлён Tranzit Client: 1.3.3 → 1.4.1.' in output
     assert 'Установить веб-сервер Caddy [Рекомендуем]' in output
     assert 'Свой веб-сервер [Инструкция]' in output
     assert 'собственный пакет' not in output and 'входящий пакет' not in output

@@ -6,14 +6,14 @@ set -euo pipefail
 umask 077
 
 # Publication fills these three values together. Never guess a repository URL.
-RELEASE_URL='https://raw.githubusercontent.com/donkyboss1/transitclient/main/dist/transitclient-1.5.5.tar.gz'
-RELEASE_VERSION='1.5.5'
-RELEASE_SHA256='d0b68fc63b61af6999ac393733c1298c735d4aa6151c0fb1922f3f2dc10f6323'
+RELEASE_URL='https://raw.githubusercontent.com/donkyboss1/transitclient/main/dist/transitclient-1.5.6.tar.gz'
+RELEASE_VERSION='1.5.6'
+RELEASE_SHA256='b220596fb632c857636824e8b2a61ed9e51d7308b6350eaa1f1899aded5d45dc'
 
 fail() { printf '\n❌ %s\n' "$*" >&2; exit 1; }
 usage() {
     cat <<'HELP'
-🚀 transitclient — автономный установщик арендатора
+🚀 Tranzit Client — автономный установщик арендатора
 Локальный пакет: sudo bash ./selfsteal.sh [команда]
 Проверенный релиз:
   bash selfsteal.sh --package-url HTTPS_URL --version VERSION --sha256 SHA256 [-- команда]

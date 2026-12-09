@@ -343,7 +343,7 @@ def draw_header(terminal, app):
     compact = terminal.width < 70 or terminal.height < 36
     terminal.clear()
     version = (app.PACKAGE / 'VERSION').read_text().strip()
-    terminal.line('🚀 Transit Client · ' + version, 'heading')
+    terminal.line('🚀 Tranzit Client · ' + version, 'heading')
     if not compact:
         terminal.line('─' * min(60, terminal.width), 'label')
     rows = panel['rows']

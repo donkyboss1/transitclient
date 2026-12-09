@@ -319,7 +319,7 @@ def lifecycle_lock(wait=0):
                 break
             except BlockingIOError as exc:
                 if time.monotonic() >= deadline:
-                    raise Failure('Другая операция Transit Client уже выполняется. Повторите позже.',
+                    raise Failure('Другая операция Tranzit Client уже выполняется. Повторите позже.',
                                   'OPERATION_BUSY') from exc
                 time.sleep(0.2)
         try:
@@ -1679,7 +1679,7 @@ def install(args):
     retained_package = (not CONFIG.exists() or switching) and INSTALL.exists() and PACKAGE != INSTALL
     retained_marker = read_json(INSTALL / '.transitclient-package.json') if retained_package else None
     if retained_package:
-        print('📦 Будет обновлён Transit Client: ' + (INSTALL / 'VERSION').read_text().strip()
+        print('📦 Будет обновлён Tranzit Client: ' + (INSTALL / 'VERSION').read_text().strip()
               + ' → ' + (PACKAGE / 'VERSION').read_text().strip() + '.')
         print('Прежняя версия сохранится на время установки для восстановления.')
     diagnostics = diagnostic_module()
@@ -2008,7 +2008,7 @@ def status(config, json_output=False, no_color=False):
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
         terminal = terminal_ui.Terminal(no_color=no_color)
-        terminal.line('📊 Transit Client · ' + report['installation']['version'], 'bold')
+        terminal.line('📊 Tranzit Client · ' + report['installation']['version'], 'bold')
         terminal_ui.draw_rows(terminal, panel['rows'])
         if report['pending']:
             terminal.line('⚠️ Есть незавершённая операция → Диагностика.', 'warning')
@@ -2071,7 +2071,7 @@ def diagnose(config, json_output=False, interactive=False, full=False, no_color=
     if not full:
         diagnostics.display(report, no_color=no_color)
         return report
-    print('🔍 Подробный отчёт · Transit Client · ' + report['installation']['version'])
+    print('🔍 Подробный отчёт · Tranzit Client · ' + report['installation']['version'])
     if config:
         print(f"Домен: {config['domain']}; VPN: {config.get('vpn_port') or 'не подтверждён'}; "
               f"HTTP: {config['challenge_port']}; HTTPS target: {target(config)}")

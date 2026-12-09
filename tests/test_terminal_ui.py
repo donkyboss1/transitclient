@@ -376,7 +376,7 @@ def test_operation_keeps_shared_header_before_action(app, ui, monkeypatch, size,
     assert ui.run(app, args()) == 0
     assert len(seen) == 1
     visible = seen[0]
-    assert 'Transit Client · ' + (app.PACKAGE / 'VERSION').read_text().strip() in visible
+    assert 'Tranzit Client · ' + (app.PACKAGE / 'VERSION').read_text().strip() in visible
     assert [line.split(':', 1)[0] for line in summary_lines(visible)] == list(SUMMARY_LABELS)
     assert not re.search(r'\b(?:1|2|3|9)\)', visible), 'Action header must not include the menu list'
 

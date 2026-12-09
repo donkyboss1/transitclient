@@ -19,7 +19,7 @@ def choose_existing(app, args):
                           'RECOVERY_REQUIRED')
     config = app.validate_config(app.read_json(app.CONFIG))
     terminal = terminal_ui.Terminal(no_color=getattr(args, 'no_color', False))
-    terminal.line('📦 Найдена установка Transit Client', 'bold')
+    terminal.line('📦 Найдена установка Tranzit Client', 'bold')
     terminal.line('Домен: ' + config['domain'], 'domain')
     status = app.certificate_status(config)
     label = {'missing': 'отсутствует', 'invalid': 'не удалось прочитать',
@@ -195,7 +195,7 @@ def cleanup_previous_packages(app, config):
             except (OSError, ValueError, KeyError, TypeError, app.Failure):
                 skipped += 1
         if removed:
-            print('Удалены временные резервные файлы прежних версий Transit Client.')
+            print('Удалены временные резервные файлы прежних версий Tranzit Client.')
         if skipped:
             print('⚠️ Неподтверждённые резервные файлы программы сохранены для ручной проверки.')
     except (OSError, ValueError, KeyError, TypeError, app.Failure):

@@ -766,6 +766,18 @@ def recover_update():
         raise Failure('Повреждён журнал update; автоматическое восстановление запрещено.')
     backup = INSTALL.with_name('tenant-selfsteal.previous-' + identifier)
     snapshot = STATE / ('update-backup-' + identifier)
+    if transaction.get('staged') is True:
+        candidate = INSTALL.with_name('tenant-selfsteal.next-' + identifier)
+        if os.path.lexists(candidate):
+            failed = INSTALL.with_name('tenant-selfsteal.failed-' + identifier)
+            if (candidate.is_symlink() or not candidate.is_dir() or os.path.lexists(failed)
+                    or INSTALL.exists() == backup.exists()):
+                raise Failure('Неоднозначный кандидат update. Журнал и файлы сохранены.')
+            os.replace(candidate, failed)
+        if transaction.get('copying') and INSTALL.is_dir() and not os.path.lexists(backup):
+            # Neither the installed package nor units have changed yet.
+            journal.unlink()
+            return
     if backup.exists():
         if INSTALL.exists():
             failed = INSTALL.with_name('tenant-selfsteal.failed-' + identifier)
@@ -2325,11 +2337,12 @@ def update(config, args):
         if not confirm('Применить проверенное обновление с резервной копией и откатом?'):
             raise Failure('Обновление отменено.', 'CANCELLED')
         identifier = uuid.uuid4().hex
-        candidate = INSTALL.with_name('tenant-selfsteal.next')
+        candidate = INSTALL.with_name('tenant-selfsteal.next-' + identifier)
         backup = INSTALL.with_name('tenant-selfsteal.previous-' + identifier)
-        if candidate.exists() or backup.exists():
+        journal = STATE / 'update-transaction.json'
+        if any(os.path.lexists(path) for path in (candidate, backup, journal,
+                                                  INSTALL.with_name('tenant-selfsteal.next'))):
             raise Failure('Сохранена предыдущая попытка update; проверьте её вручную.')
-        shutil.copytree(extracted, candidate)
         snapshot = STATE / ('update-backup-' + identifier)
         snapshot.mkdir(mode=0o700)
         for name in ('Caddyfile', 'compose.yaml', 'docker-compose', 'recover.py', 'diagnostics.py', 'site_templates.py', 'firewall_setup.py', 'recovery-current.json', 'schedule-pending.json'):
@@ -2337,10 +2350,14 @@ def update(config, args):
                 shutil.copy2(STATE / name, snapshot / name)
         atomic_json(snapshot / 'units.json', snapshot_units())
         atomic_json(snapshot / 'config.json', read_json(CONFIG))
-        atomic_json(STATE / 'update-transaction.json', {'id': identifier, 'parent_pid': os.getpid()})
-        os.replace(INSTALL, backup)
-        os.replace(candidate, INSTALL)
+        transaction = dict(id=identifier, parent_pid=os.getpid(), staged=True, copying=True)
+        atomic_json(journal, transaction)
         try:
+            shutil.copytree(extracted, candidate)
+            transaction['copying'] = False
+            atomic_json(journal, transaction)
+            os.replace(INSTALL, backup)
+            os.replace(candidate, INSTALL)
             run([sys.executable, INSTALL / 'selfsteal.py', '_update-apply', '--operation-id', identifier], timeout=600)
         except BaseException:
             recover_update()

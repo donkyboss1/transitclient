@@ -499,7 +499,7 @@ def test_unpublished_update_has_no_network_fallback(app, config, monkeypatch):
         app.update(config, args)
 
 
-@pytest.mark.parametrize('outcome', ['success', 'decline', 'failure'])
+@pytest.mark.parametrize('outcome', ['success', 'decline', 'failure', 'partial', 'rename', 'legacy'])
 def test_update_menu_launch_instruction_only_after_success(app, config, monkeypatch, tmp_path, capsys, outcome):
     """Exercise the real local archive/update transaction, never a host command."""
     release_source = tmp_path / 'release-source'
@@ -531,7 +531,47 @@ def test_update_menu_launch_instruction_only_after_success(app, config, monkeypa
         return result()
     monkeypatch.setattr(app, 'run', apply)
     selected = SimpleNamespace(package_url='https://owner.example/release.tar.gz', sha256='a' * 64, version='1.4.3')
-    if outcome == 'success':
+    if outcome == 'legacy':
+        unknown = app.INSTALL.with_name('tenant-selfsteal.next')
+        unknown.mkdir()
+        (unknown / 'private').write_bytes(b'untouched')
+        with pytest.raises(app.Failure):
+            app.update(config, selected)
+        assert (unknown / 'private').read_bytes() == b'untouched'
+        assert not calls and not (app.STATE / 'update-transaction.json').exists()
+    elif outcome in ('partial', 'rename'):
+        journal = app.STATE / 'update-transaction.json'
+        original_replace = app.os.replace
+        def copy_part(source, destination):
+            assert app.read_json(journal)['copying']
+            destination.mkdir()
+            (destination / 'partial').write_text('incomplete')
+            raise KeyboardInterrupt
+        def interrupt_swap(source, destination):
+            if destination == app.INSTALL and source.name.startswith('tenant-selfsteal.next-'):
+                raise KeyboardInterrupt
+            original_replace(source, destination)
+        with monkeypatch.context() as patch:
+            # Simulate hard termination: the next process must do the recovery.
+            patch.setattr(app, 'recover_update', lambda: None)
+            if outcome == 'partial':
+                patch.setattr(app.shutil, 'copytree', copy_part)
+            else:
+                patch.setattr(app.os, 'replace', interrupt_swap)
+            with pytest.raises(KeyboardInterrupt):
+                app.update(config, selected)
+        identifier = app.read_json(journal)['id']
+        app.recover_update()
+        app.recover_update()
+        assert (app.INSTALL / 'VERSION').read_text() == '1.4.2'
+        assert app.read_json(app.CONFIG) == config
+        assert not journal.exists() and not calls
+        assert app.INSTALL.with_name('tenant-selfsteal.failed-' + identifier).is_dir()
+        assert not app.INSTALL.with_name('tenant-selfsteal.next-' + identifier).exists()
+        app.update(config, selected)
+        assert len(calls) == 1
+        outcome = 'success'
+    elif outcome == 'success':
         app.update(config, selected)
         assert len(calls) == 1
     else:
